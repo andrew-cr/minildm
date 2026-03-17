@@ -1,0 +1,81 @@
+defaults:
+  - override hydra/job_logging: disabled
+  - override hydra/hydra_logging: disabled
+
+hydra:
+  run:
+    dir: ./outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+
+training:
+  seed: 42
+  device: auto
+  batch_size: 128
+  num_train_steps: 1000000
+  log_every_n_steps: 100
+  val_every_n_steps: 1000
+  save_every_n_steps: 1000
+  fid_every_n_steps: 50000
+  image_every_n_steps: 50000
+  grad_clip_norm: 1.0
+  use_ema: true
+  ema_decay: 0.9999
+  use_profiler: false
+  compile: true
+  precision: fp16  # fp16, bf16 or fp32
+
+
+fid:
+  _target_: minildm.utils.FIDCalcFlow
+  flow_run: ${logging.checkpoint_path}
+  vae_run: ${logging.vae_path}
+  cifar_stats: ./data/cifar_10_stats.npz
+  num_samples: 10000
+  batch_size: 100
+  num_steps: 50
+  use_ema: true
+  precision: ${training.precision}
+
+image_sampling:
+  _target_: minildm.utils.SampleImagesFlow
+  vae_run_dir: ${logging.vae_path}
+  num_steps: 50
+  latent_channels: ${model.in_channels}
+  latent_size: ${model.input_size}
+
+optimizer:
+  _target_: torch.optim.AdamW
+  lr: 1e-4
+  weight_decay: 0.01
+
+scheduler:
+  _target_: train.WarmupThenConstantLR
+  warmup_steps: 1000
+  max_steps: ${training.num_train_steps}
+
+data:
+  dataset: latent
+  root: ./data/latents_YYYY-MM-DD_HH-MM-SS
+  batch_size: ${training.batch_size}
+
+model:
+  _target_: minildm.model.FlowMatching
+  input_size: 8
+  in_channels: 16
+  hidden_size: 384
+  depth: 12
+  num_heads: 6
+  mlp_ratio: 4.0
+  class_dropout_prob: 0.5
+  num_classes: 10
+  learn_sigma: false
+
+loss:
+  _target_: minildm.loss.FlowMatchingLoss
+
+logging:
+  project: miniLDM
+  run_name: flow_matching_latent
+  log_dir: ./logs
+  use_wandb: true
+  vae_path: /path/to/outputs/YYYY-MM-DD/HH-MM-SS  # this needs to be an absolute path
+  checkpoint_path: "${hydra:runtime.output_dir}"

@@ -1,0 +1,81 @@
+defaults:
+  - override hydra/job_logging: disabled
+  - override hydra/hydra_logging: disabled
+
+hydra:
+  run:
+    dir: ./outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+
+training:
+  seed: 42
+  device: auto  # "auto" -> cuda if available else cpu
+  batch_size: 32
+  num_train_steps: 10000000
+
+  log_every_n_steps: 1000  # every 30 seconds
+  val_every_n_steps: 10000  # every 300 seconds
+  save_every_n_steps: 10000 # every 300 seconds
+  fid_every_n_steps: 10000
+  image_every_n_steps: 20000
+
+  grad_clip_norm: 1.0
+
+  use_ema: false
+  ema_decay: 0.999
+  use_profiler: false
+  compile: true
+  precision: fp16  # fp16, bf16 or fp32
+
+optimizer:
+  _target_: torch.optim.AdamW
+  lr: 1e-4
+  weight_decay: 0.1
+
+scheduler:
+  _target_: train.WarmupThenConstantLR
+  warmup_steps: 500
+  max_steps: ${training.num_train_steps}
+
+data:
+  dataset: cifar10
+  root: ./data
+  num_workers: 4
+  download: true
+
+fid:
+  _target_: minildm.utils.FIDCalcVAE
+  vae_run: ${logging.checkpoint_path}
+  cifar_stats: ./data/cifar_10_stats.npz
+  batch_size: 100
+  use_ema: false
+
+image_sampling:
+  _target_: minildm.utils.SampleImagesVAE
+  num_images: 25
+
+
+model:
+  _target_: minildm.model.AutoEncoder
+  resolution: 32
+  in_channels: 3
+  out_ch: 3
+  ch: 32
+  ch_mult: [1, 2, 4]
+  num_res_blocks: 2
+  z_channels: 16
+  scale_factor: 1.0
+  shift_factor: 0.0
+  num_groups: 4  # 32
+  sample_z: false
+
+loss:
+  _target_: minildm.loss.VAELoss
+  kl_weight: 0.001
+  lpips_weight: 0.0
+
+logging:
+  project: miniLDM
+  run_name: cifar10_autoencoder
+  log_dir: ./logs
+  use_wandb: true
+  checkpoint_path: "${hydra:runtime.output_dir}"

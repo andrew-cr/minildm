@@ -1,0 +1,8 @@
+outputs/*
+*.egg-info
+*.pyc
+wandb/*
+data/*
+.DS_Store
+profiler_logs/*
+analysis/*

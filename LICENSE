@@ -1,0 +1,9 @@
+This repository contains code under multiple licenses:
+
+1. Apache-2.0 Licensed Code
+   - The code in `minildm/network.py` that defines the Encoder and Decoder is licensed under the Apache License 2.0
+   - See the NOTICE file for attribution details.
+
+2. CC BY-NC 4.0 Licensed Code
+   - The code in `minildm/network.py` that defines the Diffusion Transformer is licensed under Creative Commons Attribution-NonCommercial 4.0 International.
+   - See the NOTICE file for attribution details.
