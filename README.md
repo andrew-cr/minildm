@@ -1,5 +1,7 @@
 # miniLDM
 
+[Blog Post](https://andrew-cr.github.io/posts/minildm/)
+
 miniLDM is a codebase for training small autoencoders and latent diffusion models (LDM) on the CIFAR10 dataset.
 
 We make use of torch compile and mixed precision for efficiency. The VAE can be trained in ~1 hour and the diffusion model in ~17 hours on a single RTX 3060 GPU getting a final FID of ~15.
@@ -60,3 +62,17 @@ This repository contains code under multiple licenses:
 
 - Apache-2.0: minildm/network.py (Encoder and Decoder)
 - CC BY-NC 4.0 (non-commercial only): minildm/network.py (Diffusion Transformer)
+
+# Citing
+If you found this repository helpful to build off of, you could consider using the following Bibtex.
+```
+@misc{minildm,
+  author = {Andrew Campbell},
+  title = {miniLDM: A codebase for training small autoencoders and latent diffusion models on the CIFAR10 dataset},
+  year = {2026},
+  publisher = {GitHub},
+  journal = {GitHub repository},
+  url = {https://github.com/andrew-cr/minildm},
+}
+```
+
